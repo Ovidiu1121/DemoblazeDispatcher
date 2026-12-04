@@ -1,0 +1,32 @@
+# UiPath generated files
+.local/
+.settings/
+.objects/
+.cache/
+.screenshots/
+.tmptest/
+.project/
+
+# Temporary and generated data
+Data/Temp/
+Data/Output/
+
+# Logs
+Logs/
+*.log
+
+# Email history
+PurchaseOrderEmailHistory.csv
+
+# Excel temporary files
+~$*
+
+# Windows files
+Thumbs.db
+Desktop.ini
+
+# Secrets
+.env
+# Exception screenshots
+Exceptions_Screenshots/*
+!Exceptions_Screenshots/placeholder.txt
