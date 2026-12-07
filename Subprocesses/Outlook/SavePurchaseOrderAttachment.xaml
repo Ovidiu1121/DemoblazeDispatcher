@@ -179,7 +179,7 @@
                       <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
                     </Assign.To>
                     <Assign.Value>
-                      <InArgument x:TypeArguments="x:String">["The purchase order email contains no .xlsx attachments." &amp; excelAttachments.Count.ToString()]</InArgument>
+                      <InArgument x:TypeArguments="x:String">["The purchase order email contains no .xlsx attachments."]</InArgument>
                     </Assign.Value>
                   </Assign>
                 </Sequence>
@@ -231,7 +231,7 @@
                               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                             </scg:Dictionary>
                           </sap:WorkflowViewStateService.ViewState>
-                          <Throw DisplayName="Throw – Report purchase order download failed" Exception="[New System.IO.IOException(&#xD;&#xA;    &quot;Not all purchase order Excel attachments were saved. Expected: &quot; &amp;&#xD;&#xA;    excelAttachments.Count.ToString &amp;&#xD;&#xA;    &quot;; saved: &quot; &amp;&#xD;&#xA;    out_purchaseOrderPaths.Count.ToString&#xD;&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_6" />
+                          <Throw DisplayName="Throw – Report purchase order download failed" Exception="[New System.IO.IOException(&#xA;    &quot;Not all purchase order Excel attachments were saved. Expected: &quot; &amp;&#xA;    excelAttachments.Count.ToString &amp;&#xA;    &quot;; saved: &quot; &amp;&#xA;    out_purchaseOrderPaths.Count.ToString&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_6" />
                         </Sequence>
                       </If.Then>
                       <If.Else>
@@ -246,7 +246,7 @@
                         <InArgument x:TypeArguments="x:Boolean">True</InArgument>
                       </Assign.Value>
                     </Assign>
-                    <ui:LogMessage DisplayName="Log Message – Complete purchase order attachment saving" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order Excel attachments saved. Subject: &quot; &amp;&#xD;&#xA;in_purchaseOrderEmail.Subject &amp;&#xD;&#xA;&quot;; attachments saved: &quot; &amp;&#xD;&#xA;out_purchaseOrderPaths.Count.ToString]" />
+                    <ui:LogMessage DisplayName="Log Message – Complete purchase order attachment saving" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order Excel attachments saved. Subject: &quot; &amp;&#xA;in_purchaseOrderEmail.Subject &amp;&#xA;&quot;; attachments saved: &quot; &amp;&#xA;out_purchaseOrderPaths.Count.ToString]" />
                   </Sequence>
                 </Sequence>
               </If.Else>
@@ -255,6 +255,6 @@
         </Sequence>
       </If.Else>
     </If>
-    <ui:LogMessage DisplayName="Log Message - Complete purchase order attachment processing" sap:VirtualizedContainerService.HintSize="712,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order attachment processing completed. Valid: &quot; &amp;&#xD;&#xA;out_attachmentValid.ToString]" />
+    <ui:LogMessage DisplayName="Log Message - Complete purchase order attachment processing" sap:VirtualizedContainerService.HintSize="712,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order attachment processing completed. Valid: &quot; &amp;&#xA;out_attachmentValid.ToString]" />
   </Sequence>
 </Activity>
