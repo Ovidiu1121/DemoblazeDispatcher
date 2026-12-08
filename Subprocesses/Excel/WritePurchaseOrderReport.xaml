@@ -1,12 +1,12 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="WritePurchaseOrderReport" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
-    <x:Property Name="in_purchaseOrder" Type="InArgument(sd:DataTable)" />
     <x:Property Name="in_reportPath" Type="InArgument(x:String)" />
+    <x:Property Name="in_dt_PurchaseOrder" Type="InArgument(sd:DataTable)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,1051.2</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1140,1172</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>WritePurchaseOrderReport_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -40,6 +40,7 @@
       <x:String>System.Xml.Serialization</x:String>
       <x:String>UiPath.Excel.Activities</x:String>
       <x:String>UiPath.Excel</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -97,15 +98,17 @@
       <AssemblyReference>System.IO.Packaging</AssemblyReference>
       <AssemblyReference>System.IO.FileSystem.AccessControl</AssemblyReference>
       <AssemblyReference>System.IO.FileSystem.DriveInfo</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Sequence - Write Purchase Order Report" sap:VirtualizedContainerService.HintSize="472.8,986.4" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Sequence - Write Purchase Order Report" sap:VirtualizedContainerService.HintSize="472.8,1107.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log Message – Start purchase order report writing" sap:VirtualizedContainerService.HintSize="410.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order report writing started. File: &quot; &amp; in_reportPath]" />
+    <ui:CreateDirectory Output="{x:Null}" ContinueOnError="False" DisplayName="Create Folder - Ensure report folder exists" sap:VirtualizedContainerService.HintSize="410.4,80.8" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(in_reportPath))]" />
     <If Condition="[File.Exists(in_reportPath)]" DisplayName="If - Check existing purchase order report" sap:VirtualizedContainerService.HintSize="410.4,353.6" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence sap:VirtualizedContainerService.HintSize="376.8,170.4" sap2010:WorkflowViewState.IdRef="Sequence_2">
@@ -121,7 +124,7 @@
         <Sequence sap2010:WorkflowViewState.IdRef="Sequence_3" />
       </If.Else>
     </If>
-    <ui:WriteRange AddHeaders="True" DataTable="[in_purchaseOrder]" DisplayName="Write Range – Save purchase order report" sap:VirtualizedContainerService.HintSize="410.4,116" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="PurchaseOrder" StartingCell="A1" WorkbookPath="[in_reportPath]" />
-    <ui:LogMessage DisplayName="Log Message – Complete purchase order report writing" sap:VirtualizedContainerService.HintSize="410.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order report writing completed. Rows: &quot; &amp; in_purchaseOrder.Rows.Count.ToString() &amp; &quot;; file: &quot; &amp; in_reportPath]" />
+    <ui:WriteRange AddHeaders="True" DataTable="[in_dt_PurchaseOrder]" DisplayName="Write Range – Save purchase order report" sap:VirtualizedContainerService.HintSize="410.4,116" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="PurchaseOrder" StartingCell="A1" WorkbookPath="[in_reportPath]" />
+    <ui:LogMessage DisplayName="Log Message – Complete purchase order report writing" sap:VirtualizedContainerService.HintSize="410.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order report writing completed. Rows: &quot; &amp; in_dt_PurchaseOrder.Rows.Count.ToString() &amp; &quot;; file: &quot; &amp; in_reportPath]" />
   </Sequence>
 </Activity>

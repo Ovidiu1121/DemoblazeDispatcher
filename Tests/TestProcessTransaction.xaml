@@ -132,9 +132,9 @@
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <TryCatch DisplayName="Try Catch" sap:VirtualizedContainerService.HintSize="536,611.2" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+            <TryCatch DisplayName="Try Catch - Test transaction processing" sap:VirtualizedContainerService.HintSize="536,611.2" sap2010:WorkflowViewState.IdRef="TryCatch_1">
               <TryCatch.Try>
-                <Sequence sap:VirtualizedContainerService.HintSize="496,347.2" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                <Sequence DisplayName="Sequence - Process test transaction" sap:VirtualizedContainerService.HintSize="496,347.2" sap2010:WorkflowViewState.IdRef="Sequence_3">
                   <sap:WorkflowViewStateService.ViewState>
                     <scg:Dictionary x:TypeArguments="x:String, x:Object">
                       <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -142,12 +142,8 @@
                   </sap:WorkflowViewStateService.ViewState>
                   <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="Invoke - Process test purchase order row" sap:VirtualizedContainerService.HintSize="433.6,113.6" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Framework\Process.xaml">
                     <ui:InvokeWorkflowFile.Arguments>
-                      <InArgument x:TypeArguments="sd:DataRow" x:Key="in_TransactionItem">
-                        <VisualBasicValue x:TypeArguments="sd:DataRow" ExpressionText="currentRow" />
-                      </InArgument>
-                      <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">
-                        <VisualBasicValue x:TypeArguments="scg:Dictionary(x:String, x:Object)" ExpressionText="Config" />
-                      </InArgument>
+                      <InArgument x:TypeArguments="sd:DataRow" x:Key="in_TransactionItem">[currentRow]</InArgument>
+                      <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
                     </ui:InvokeWorkflowFile.Arguments>
                   </ui:InvokeWorkflowFile>
                   <Assign DisplayName="Assign - Increment valid rows count" sap:VirtualizedContainerService.HintSize="433.6,81.6" sap2010:WorkflowViewState.IdRef="Assign_2">
@@ -186,7 +182,7 @@
                           <InArgument x:TypeArguments="x:Int32">[invalidRowsCount + 1]</InArgument>
                         </Assign.Value>
                       </Assign>
-                      <ui:LogMessage DisplayName="Log Message - Report invalid row" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Warn]" Message="[&quot;Invalid purchase order row. TransactionID: &quot; &amp;&#xD;&#xA;currentRow(&quot;TransactionID&quot;).ToString &amp;&#xD;&#xA;&quot;; Reason: &quot; &amp; exception.Message]" />
+                      <ui:LogMessage DisplayName="Log Message - Report invalid row" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Warn]" Message="[&quot;Invalid purchase order row. TransactionID: &quot; &amp;&#xA;currentRow(&quot;TransactionID&quot;).ToString &amp;&#xA;&quot;; Reason: &quot; &amp; exception.Message]" />
                     </Sequence>
                   </ActivityAction>
                 </Catch>
@@ -196,6 +192,6 @@
         </ActivityAction>
       </ui:ForEachRow.Body>
     </ui:ForEachRow>
-    <ui:LogMessage DisplayName="Log Message - Report purchase order validation test results" sap:VirtualizedContainerService.HintSize="612.8,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Total rows: &quot; &amp; dt_TransactionData.Rows.Count.ToString &amp;&#xD;&#xA;&quot;; Valid rows: &quot; &amp; validRowsCount.ToString &amp;&#xD;&#xA;&quot;; Invalid rows: &quot; &amp; invalidRowsCount.ToString]" />
+    <ui:LogMessage DisplayName="Log Message - Report purchase order validation test results" sap:VirtualizedContainerService.HintSize="612.8,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Total rows: &quot; &amp; dt_TransactionData.Rows.Count.ToString &amp;&#xA;&quot;; Valid rows: &quot; &amp; validRowsCount.ToString &amp;&#xA;&quot;; Invalid rows: &quot; &amp; invalidRowsCount.ToString]" />
   </Sequence>
 </Activity>

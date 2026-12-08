@@ -7,7 +7,7 @@
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,1587.2</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1140,2078.4</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>FinalizeDispatcher_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -92,16 +92,12 @@
       <AssemblyReference>UiPath.Workflow</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Sequence  - Finalize Dispatcher" sap:VirtualizedContainerService.HintSize="572.8,2135.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Sequence  - Finalize Dispatcher" sap:VirtualizedContainerService.HintSize="572.8,2013.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="reportPath" />
       <Variable x:TypeArguments="x:String" Name="historyPath" />
       <Variable x:TypeArguments="x:Int32" Default="0" Name="successfulRowsCount" />
-      <Variable x:TypeArguments="x:Int32" Name="failedRowsCount">
-        <Variable.Default>
-          <Literal x:TypeArguments="x:Int32" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="failedRowsCount" />
       <Variable x:TypeArguments="x:String" Name="emailBody" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
@@ -111,14 +107,6 @@
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log Message - Dispatcher finalization started" sap:VirtualizedContainerService.HintSize="510.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Dispatcher finalization started.&quot;]" />
     <Assign DisplayName="Assign - Get consolidated report path" sap:VirtualizedContainerService.HintSize="510.4,81.6" sap2010:WorkflowViewState.IdRef="Assign_1">
-      <Assign.To>
-        <OutArgument x:TypeArguments="x:String">[reportPath]</OutArgument>
-      </Assign.To>
-      <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[in_Config("ConsolidatedOrdersPath").ToString]</InArgument>
-      </Assign.Value>
-    </Assign>
-    <Assign DisplayName="Assign - Get consolidated report path" sap:VirtualizedContainerService.HintSize="510.4,81.6" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[reportPath]</OutArgument>
       </Assign.To>
@@ -146,8 +134,8 @@
           </sap:WorkflowViewStateService.ViewState>
           <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="Invoke - Write final consolidated purchase order report" sap:VirtualizedContainerService.HintSize="433.6,113.6" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Subprocesses\Excel\WritePurchaseOrderReport.xaml">
             <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="sd:DataTable" x:Key="in_purchaseOrder">[in_dt_TransactionData]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="in_reportPath">[reportPath]</InArgument>
+              <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_PurchaseOrder">[in_dt_TransactionData]</InArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
           <Assign DisplayName="Assign - Count successful transactions" sap:VirtualizedContainerService.HintSize="433.6,81.6" sap2010:WorkflowViewState.IdRef="Assign_4">
@@ -188,21 +176,11 @@ Environment.NewLine &amp; Environment.NewLine]</InArgument>
           </Assign>
           <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="Invoke - Send consolidated purchase order report" sap:VirtualizedContainerService.HintSize="433.6,113.6" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Subprocesses\Outlook\SendPurchaseOrderReport.xaml">
             <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="x:String" x:Key="in_senderEmail">
-                <VisualBasicValue x:TypeArguments="x:String" ExpressionText="in_Config(&quot;OutlookAccount&quot;).ToString" />
-              </InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_recipientEmail">
-                <VisualBasicValue x:TypeArguments="x:String" ExpressionText="in_Config(&quot;ReportRecipient&quot;).ToString" />
-              </InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_subject">
-                <VisualBasicValue x:TypeArguments="x:String" ExpressionText="in_Config(&quot;ReportSubject&quot;).ToString" />
-              </InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_body">
-                <VisualBasicValue x:TypeArguments="x:String" ExpressionText="emailBody" />
-              </InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_reportPath">
-                <VisualBasicValue x:TypeArguments="x:String" ExpressionText="reportPath" />
-              </InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_senderEmail">[in_Config("OutlookAccount").ToString]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_recipientEmail">[in_Config("ReportRecipient").ToString]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_subject">[in_Config("ReportSubject").ToString]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_body">[emailBody]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_reportPath">[reportPath]</InArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
         </Sequence>
@@ -223,11 +201,11 @@ Environment.NewLine &amp; Environment.NewLine]</InArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_historyPath">
           <VisualBasicValue x:TypeArguments="x:String" ExpressionText="historyPath" />
         </InArgument>
-        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_emailHistory">
+        <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_EmailHistory">
           <VisualBasicValue x:TypeArguments="sd:DataTable" ExpressionText="in_dt_EmailHistory" />
         </InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <ui:LogMessage DisplayName="Log Message - Dispatcher finalization completed" sap:VirtualizedContainerService.HintSize="510.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Dispatcher finalization completed. Total transactions: &quot; &amp;&#xD;&#xA;in_dt_TransactionData.Rows.Count.ToString &amp;&#xD;&#xA;&quot;; Successful: &quot; &amp; successfulRowsCount.ToString &amp;&#xD;&#xA;&quot;; Failed: &quot; &amp; failedRowsCount.ToString]" />
+    <ui:LogMessage DisplayName="Log Message - Dispatcher finalization completed" sap:VirtualizedContainerService.HintSize="510.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Dispatcher finalization completed. Total transactions: &quot; &amp;&#xA;in_dt_TransactionData.Rows.Count.ToString &amp;&#xA;&quot;; Successful: &quot; &amp; successfulRowsCount.ToString &amp;&#xA;&quot;; Failed: &quot; &amp; failedRowsCount.ToString]" />
   </Sequence>
 </Activity>

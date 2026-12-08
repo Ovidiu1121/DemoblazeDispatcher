@@ -1,7 +1,7 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="WritePurchaseOrderEmailHistory" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="in_historyPath" Type="InArgument(x:String)" />
-    <x:Property Name="in_emailHistory" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="in_dt_EmailHistory" Type="InArgument(sd:DataTable)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -109,7 +109,7 @@
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log Message – Start purchase order email history writing" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order email history writing started. File: &quot; &amp; in_historyPath]" />
     <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create Folder – Ensure email history folder exists" sap:VirtualizedContainerService.HintSize="433.6,80.8" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[IO.Path.GetDirectoryName(IO.Path.GetFullPath(in_historyPath))]" />
-    <ui:WriteCsvFile AddHeaders="True" DataTable="[in_emailHistory]" Delimitator="Comma" DisplayName="Write CSV – Save purchase order email history" Encoding="utf-8" FilePath="[in_historyPath]" sap:VirtualizedContainerService.HintSize="433.6,155.2" sap2010:WorkflowViewState.IdRef="WriteCsvFile_1" ShouldQuote="True" />
-    <ui:LogMessage DisplayName="Log Message – Complete purchase order email history writing" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order email history writing completed. Records saved: &quot; &amp; in_emailHistory.Rows.Count.ToString()]" />
+    <ui:WriteCsvFile AddHeaders="True" DataTable="[in_dt_EmailHistory]" Delimitator="Comma" DisplayName="Write CSV – Save purchase order email history" Encoding="utf-8" FilePath="[in_historyPath]" sap:VirtualizedContainerService.HintSize="433.6,155.2" sap2010:WorkflowViewState.IdRef="WriteCsvFile_1" ShouldQuote="True" />
+    <ui:LogMessage DisplayName="Log Message – Complete purchase order email history writing" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order email history writing completed. Records saved: &quot; &amp; in_dt_EmailHistory.Rows.Count.ToString()]" />
   </Sequence>
 </Activity>

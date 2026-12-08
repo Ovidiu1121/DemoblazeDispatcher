@@ -1,8 +1,8 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="ReadPurchaseOrder" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="in_filePath" Type="InArgument(x:String)" />
-    <x:Property Name="out_purchaseOrder" Type="OutArgument(sd:DataTable)" />
     <x:Property Name="in_headerAliases" Type="InArgument(x:String)" />
+    <x:Property Name="out_dt_PurchaseOrder" Type="OutArgument(sd:DataTable)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -136,7 +136,7 @@
         <Sequence sap2010:WorkflowViewState.IdRef="Sequence_3" />
       </If.Else>
     </If>
-    <ui:ExcelApplicationScope AutoSave="False" CreateNewFile="False" DisplayName="Excel Application Scope - Identify purchase order sheet" EditPassword="{x:Null}" ExistingWorkbook="{x:Null}" sap:VirtualizedContainerService.HintSize="587.2,302.4" sap2010:WorkflowViewState.IdRef="ExcelApplicationScope_1" InstanceCachePeriod="3000" MacroSetting="DisableAll" Password="{x:Null}" ReadOnly="True" Visible="False" Workbook="{x:Null}" WorkbookPath="[in_filePath]">
+    <ui:ExcelApplicationScope Password="{x:Null}" AutoSave="False" CreateNewFile="False" DisplayName="Excel Application Scope - Identify purchase order sheet" sap:VirtualizedContainerService.HintSize="587.2,302.4" sap2010:WorkflowViewState.IdRef="ExcelApplicationScope_1" InstanceCachePeriod="3000" MacroSetting="DisableAll" ReadOnly="True" Visible="False" WorkbookPath="[in_filePath]">
       <ui:ExcelApplicationScope.Body>
         <ActivityAction x:TypeArguments="ui:WorkbookApplication">
           <ActivityAction.Argument>
@@ -153,8 +153,8 @@
         </ActivityAction>
       </ui:ExcelApplicationScope.Body>
     </ui:ExcelApplicationScope>
-    <ui:ReadRange AddHeaders="True" DataTable="[out_purchaseOrder]" DisplayName="Read Range – Read purchase order rows" sap:VirtualizedContainerService.HintSize="587.2,88" sap2010:WorkflowViewState.IdRef="ReadRange_1" Password="{x:Null}" Range="[String.Empty]" SheetName="[sheetName]" WorkbookPath="[in_filePath]" />
-    <If Condition="[out_purchaseOrder Is Nothing OrElse out_purchaseOrder.Rows.Count = 0]" DisplayName="If – Check purchase order is empty" sap:VirtualizedContainerService.HintSize="587.2,363.2" sap2010:WorkflowViewState.IdRef="If_2">
+    <ui:ReadRange AddHeaders="True" DataTable="[out_dt_PurchaseOrder]" DisplayName="Read Range – Read purchase order rows" sap:VirtualizedContainerService.HintSize="587.2,88" sap2010:WorkflowViewState.IdRef="ReadRange_1" Range="[String.Empty]" SheetName="[sheetName]" WorkbookPath="[in_filePath]" />
+    <If Condition="[out_dt_PurchaseOrder Is Nothing OrElse out_dt_PurchaseOrder.Rows.Count = 0]" DisplayName="If – Check purchase order is empty" sap:VirtualizedContainerService.HintSize="587.2,363.2" sap2010:WorkflowViewState.IdRef="If_2">
       <If.Then>
         <Sequence sap:VirtualizedContainerService.HintSize="377.6,180" sap2010:WorkflowViewState.IdRef="Sequence_4">
           <sap:WorkflowViewStateService.ViewState>
@@ -180,7 +180,7 @@
 )]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:ForEach x:TypeArguments="sd:DataColumn" CurrentIndex="{x:Null}" DisplayName="For Each - Normalize purchase order headers" sap:VirtualizedContainerService.HintSize="587.2,755.2" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[out_purchaseOrder.Columns]">
+    <ui:ForEach x:TypeArguments="sd:DataColumn" CurrentIndex="{x:Null}" DisplayName="For Each - Normalize purchase order headers" sap:VirtualizedContainerService.HintSize="587.2,755.2" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[out_dt_PurchaseOrder.Columns]">
       <ui:ForEach.Body>
         <ActivityAction x:TypeArguments="sd:DataColumn">
           <ActivityAction.Argument>
@@ -229,7 +229,7 @@
         </ActivityAction>
       </ui:ForEach.Body>
     </ui:ForEach>
-    <If Condition="[Not out_purchaseOrder.Columns.Contains(&quot;Category&quot;) OrElse&#xA;Not out_purchaseOrder.Columns.Contains(&quot;Brand&quot;) OrElse&#xA;Not out_purchaseOrder.Columns.Contains(&quot;Qty&quot;) OrElse&#xA;Not out_purchaseOrder.Columns.Contains(&quot;Min price per unit&quot;) OrElse&#xA;Not out_purchaseOrder.Columns.Contains(&quot;Max price per unit&quot;)]" DisplayName="If – Check required purchase order columns" sap:VirtualizedContainerService.HintSize="587.2,363.2" sap2010:WorkflowViewState.IdRef="If_3">
+    <If Condition="[Not out_dt_PurchaseOrder.Columns.Contains(&quot;Category&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Brand&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Qty&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Min price per unit&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Max price per unit&quot;)]" DisplayName="If – Check required purchase order columns" sap:VirtualizedContainerService.HintSize="587.2,363.2" sap2010:WorkflowViewState.IdRef="If_3">
       <If.Then>
         <Sequence sap:VirtualizedContainerService.HintSize="377.6,180" sap2010:WorkflowViewState.IdRef="Sequence_6">
           <sap:WorkflowViewStateService.ViewState>
@@ -244,6 +244,6 @@
         <Sequence sap2010:WorkflowViewState.IdRef="Sequence_7" />
       </If.Else>
     </If>
-    <ui:LogMessage DisplayName="Log Message – Complete purchase order reading" sap:VirtualizedContainerService.HintSize="587.2,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order reading completed. Rows read: &quot; &amp;&#xA;out_purchaseOrder.Rows.Count.ToString()]" />
+    <ui:LogMessage DisplayName="Log Message – Complete purchase order reading" sap:VirtualizedContainerService.HintSize="587.2,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order reading completed. Rows read: &quot; &amp;&#xA;out_dt_PurchaseOrder.Rows.Count.ToString()]" />
   </Sequence>
 </Activity>
