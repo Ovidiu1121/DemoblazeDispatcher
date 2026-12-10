@@ -6,7 +6,7 @@
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,1150.4</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,1150.4</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>ProcessTransaction_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <scg:List x:TypeArguments="x:String" Capacity="50">
@@ -88,6 +88,7 @@
       <AssemblyReference>NPOI</AssemblyReference>
       <AssemblyReference>UiPath.Excel.Activities.Design</AssemblyReference>
       <AssemblyReference>System.Memory.Data</AssemblyReference>
+      <AssemblyReference>System.Private.ServiceModel</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
   <Sequence sap2010:Annotation.AnnotationText="Invoke major steps of the business process, which are usually implemented by multiple subworkflows.&#xA;&#xA;If a BusinessRuleException is thrown, the transaction is skipped. &#xA;If another kind of exception occurs, the current transaction can be retried. " DisplayName="Process" sap:VirtualizedContainerService.HintSize="473.6,1085.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
@@ -101,21 +102,16 @@
         <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:LogMessage DisplayName="Log Message - Start processing purchase order row" sap:VirtualizedContainerService.HintSize="411.2,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Purchase order transaction processing started. TransactionID: &quot; &amp;&#xD;&#xA;in_TransactionItem(&quot;TransactionID&quot;).ToString]" />
+    <ui:LogMessage DisplayName="Log Message - Start processing purchase order row" sap:VirtualizedContainerService.HintSize="411.2,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Purchase order transaction processing started. TransactionID: &quot; &amp;&#xD;&#xA;in_TransactionItem(in_Config(&quot;TransactionIdColumnName&quot;).ToString).ToString]" />
     <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="Invoke Validate Purchase Order Row" sap:VirtualizedContainerService.HintSize="411.2,113.6" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Subprocesses\Excel\ValidatePurchaseOrderRow.xaml">
       <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="sd:DataRow" x:Key="in_orderRow">
-          <VisualBasicValue x:TypeArguments="sd:DataRow" ExpressionText="in_TransactionItem" />
-        </InArgument>
-        <OutArgument x:TypeArguments="x:Boolean" x:Key="out_isValid">
-          <VisualBasicReference x:TypeArguments="x:Boolean" ExpressionText="isValid" />
-        </OutArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_validationMessage">
-          <VisualBasicReference x:TypeArguments="x:String" ExpressionText="validationMessage" />
-        </OutArgument>
+        <InArgument x:TypeArguments="sd:DataRow" x:Key="in_orderRow">[in_TransactionItem]</InArgument>
+        <OutArgument x:TypeArguments="x:Boolean" x:Key="out_isValid">[isValid]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_validationMessage">[validationMessage]</OutArgument>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <ui:LogMessage DisplayName="Log Message - Complete purchase order row validation" sap:VirtualizedContainerService.HintSize="411.2,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order transaction validation completed. TransactionID: &quot; &amp;&#xD;&#xA;in_TransactionItem(&quot;TransactionID&quot;).ToString &amp;&#xD;&#xA;&quot;; Valid: &quot; &amp; isValid.ToString &amp;&#xD;&#xA;&quot;; Details: &quot; &amp; validationMessage]" />
+    <ui:LogMessage DisplayName="Log Message - Complete purchase order row validation" sap:VirtualizedContainerService.HintSize="411.2,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order transaction validation completed. TransactionID: &quot; &amp;&#xD;&#xA;in_TransactionItem(in_Config(&quot;TransactionIdColumnName&quot;).ToString).ToString &amp;&#xD;&#xA;&quot;; Valid: &quot; &amp; isValid.ToString &amp;&#xD;&#xA;&quot;; Details: &quot; &amp; validationMessage]" />
     <If Condition="[Not isValid]" DisplayName="If - Check purchase order row is invalid" sap:VirtualizedContainerService.HintSize="411.2,363.2" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence sap:VirtualizedContainerService.HintSize="377.6,180" sap2010:WorkflowViewState.IdRef="Sequence_2">

@@ -3,11 +3,12 @@
     <x:Property Name="in_filePath" Type="InArgument(x:String)" />
     <x:Property Name="in_headerAliases" Type="InArgument(x:String)" />
     <x:Property Name="out_dt_PurchaseOrder" Type="OutArgument(sd:DataTable)" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,3100</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,3100</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>ReadPurchaseOrder_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -129,7 +130,7 @@
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Throw DisplayName="Throw – Report missing purchase order" Exception="[New System.IO.FileNotFoundException(&quot;Purchase order file was not found.&quot;, in_filePath)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_1" />
+          <Throw DisplayName="Throw – Report missing purchase order" Exception="[New System.IO.FileNotFoundException(&#xD;&#xA;    in_Config(&quot;MissingPurchaseOrderFileMessage&quot;).ToString,&#xD;&#xA;    in_filePath&#xD;&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_1" />
         </Sequence>
       </If.Then>
       <If.Else>
@@ -148,7 +149,7 @@
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:ExcelGetWorkbookSheet DisplayName="Get Workbook Sheet - Identify first worksheet" sap:VirtualizedContainerService.HintSize="387.2,80.8" sap2010:WorkflowViewState.IdRef="ExcelGetWorkbookSheet_1" Index="0" Sheet="[sheetName]" />
+            <ui:ExcelGetWorkbookSheet DisplayName="Get Workbook Sheet - Identify first worksheet" sap:VirtualizedContainerService.HintSize="387.2,80.8" sap2010:WorkflowViewState.IdRef="ExcelGetWorkbookSheet_1" Index="[Convert.ToInt32(in_Config(&quot;PurchaseOrderSheetIndex&quot;))]" Sheet="[sheetName]" />
           </Sequence>
         </ActivityAction>
       </ui:ExcelApplicationScope.Body>
@@ -162,7 +163,7 @@
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Throw DisplayName="Throw – Report empty purchase order" Exception="[New UiPath.Core.BusinessRuleException(&quot;The purchase order contains no product rows.&quot;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_2" />
+          <Throw DisplayName="Throw – Report empty purchase order" Exception="[New UiPath.Core.BusinessRuleException(&#xD;&#xA;    in_Config(&quot;EmptyPurchaseOrderMessage&quot;).ToString&#xD;&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_2" />
         </Sequence>
       </If.Then>
       <If.Else>
@@ -229,7 +230,7 @@
         </ActivityAction>
       </ui:ForEach.Body>
     </ui:ForEach>
-    <If Condition="[Not out_dt_PurchaseOrder.Columns.Contains(&quot;Category&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Brand&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Qty&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Min price per unit&quot;) OrElse&#xA;Not out_dt_PurchaseOrder.Columns.Contains(&quot;Max price per unit&quot;)]" DisplayName="If – Check required purchase order columns" sap:VirtualizedContainerService.HintSize="587.2,363.2" sap2010:WorkflowViewState.IdRef="If_3">
+    <If Condition="[Not out_dt_PurchaseOrder.Columns.Contains(in_Config(&quot;CategoryColumnName&quot;).ToString) OrElse&#xD;&#xA;Not out_dt_PurchaseOrder.Columns.Contains(in_Config(&quot;BrandColumnName&quot;).ToString) OrElse&#xD;&#xA;Not out_dt_PurchaseOrder.Columns.Contains(in_Config(&quot;QtyColumnName&quot;).ToString) OrElse&#xD;&#xA;Not out_dt_PurchaseOrder.Columns.Contains(in_Config(&quot;MinPriceColumnName&quot;).ToString) OrElse&#xD;&#xA;Not out_dt_PurchaseOrder.Columns.Contains(in_Config(&quot;MaxPriceColumnName&quot;).ToString)]" DisplayName="If – Check required purchase order columns" sap:VirtualizedContainerService.HintSize="587.2,363.2" sap2010:WorkflowViewState.IdRef="If_3">
       <If.Then>
         <Sequence sap:VirtualizedContainerService.HintSize="377.6,180" sap2010:WorkflowViewState.IdRef="Sequence_6">
           <sap:WorkflowViewStateService.ViewState>
@@ -237,7 +238,7 @@
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Throw DisplayName="Throw – Report missing purchase order columns" Exception="[New BusinessRuleException(&quot;The purchase order must contain these columns: Category, Brand, Qty, Min price per unit, Max price per unit.&quot;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_3" />
+          <Throw DisplayName="Throw – Report missing purchase order columns" Exception="[New BusinessRuleException(&#xD;&#xA;    String.Format(&#xD;&#xA;        in_Config(&quot;MissingPurchaseOrderColumnsMessage&quot;).ToString,&#xD;&#xA;        String.Join(&quot;, &quot;, New String() {&#xD;&#xA;            in_Config(&quot;CategoryColumnName&quot;).ToString,&#xD;&#xA;            in_Config(&quot;BrandColumnName&quot;).ToString,&#xD;&#xA;            in_Config(&quot;QtyColumnName&quot;).ToString,&#xD;&#xA;            in_Config(&quot;MinPriceColumnName&quot;).ToString,&#xD;&#xA;            in_Config(&quot;MaxPriceColumnName&quot;).ToString&#xD;&#xA;        })&#xD;&#xA;    )&#xD;&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_3" />
         </Sequence>
       </If.Then>
       <If.Else>

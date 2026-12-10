@@ -4,11 +4,12 @@
     <x:Property Name="in_purchaseOrderEmail" Type="InArgument(snm:MailMessage)" />
     <x:Property Name="io_dt_EmailHistory" Type="InOutArgument(sd:DataTable)" />
     <x:Property Name="in_headerAliases" Type="InArgument(x:String)" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,3377.6</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,3377.6</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>CollectPurchaseOrderEmail_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -123,7 +124,7 @@
         <OutArgument x:TypeArguments="x:String">[emailMessageId]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[If(in_purchaseOrderEmail.Headers("Message-ID"), String.Empty).Trim()]</InArgument>
+        <InArgument x:TypeArguments="x:String">[If(in_purchaseOrderEmail.Headers(in_Config("MessageIdHeaderName").ToString), String.Empty).Trim()]</InArgument>
       </Assign.Value>
     </Assign>
     <If Condition="[String.IsNullOrWhiteSpace(emailMessageId)]" DisplayName="If - Check email identifier is missing" sap:VirtualizedContainerService.HintSize="640.8,2714.4" sap2010:WorkflowViewState.IdRef="If_1">
@@ -134,7 +135,7 @@
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <ui:LogMessage DisplayName="Log Message - Report missing email identifier" sap:VirtualizedContainerService.HintSize="334.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="[UiPath.Core.Activities.LogLevel.Warn]" Message="[&quot;Skipping purchase order email because Message-ID is missing. Subject: &quot; &amp;&#xA;in_purchaseOrderEmail.Subject]" />
+          <ui:LogMessage DisplayName="Log Message - Report missing email identifier" sap:VirtualizedContainerService.HintSize="334.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="[UiPath.Core.Activities.LogLevel.Warn]" Message="[String.Format(&#xA;    in_Config(&quot;MissingMessageIdLogMessage&quot;).ToString,&#xA;    in_purchaseOrderEmail.Subject&#xA;)]" />
         </Sequence>
       </If.Then>
       <If.Else>
@@ -151,7 +152,7 @@
             <Assign.Value>
               <InArgument x:TypeArguments="sd:DataRow" xml:space="preserve">[io_dt_EmailHistory.AsEnumerable().
     FirstOrDefault(Function(historyRow) String.Equals(
-        historyRow("MessageId").ToString(),
+        historyRow(in_Config("MessageIdColumnName").ToString).ToString(),
         emailMessageId,
         StringComparison.Ordinal))]</InArgument>
             </Assign.Value>
@@ -179,6 +180,7 @@
                     <OutArgument x:TypeArguments="x:Boolean" x:Key="out_attachmentValid">[attachmentValid]</OutArgument>
                     <OutArgument x:TypeArguments="x:String" x:Key="out_validationMessage">[attachmentValidationMessage]</OutArgument>
                     <OutArgument x:TypeArguments="scg:List(x:String)" x:Key="out_purchaseOrderPaths">[purchaseOrderPaths]</OutArgument>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
                   </ui:InvokeWorkflowFile.Arguments>
                 </ui:InvokeWorkflowFile>
                 <If Condition="[attachmentValid]" DisplayName="If - Check purchase order attachments are valid" sap:VirtualizedContainerService.HintSize="487.2,896" sap2010:WorkflowViewState.IdRef="If_3">
@@ -212,6 +214,9 @@
                                   <InArgument x:TypeArguments="x:String" x:Key="in_headerAliases">
                                     <VisualBasicValue x:TypeArguments="x:String" ExpressionText="in_headerAliases" />
                                   </InArgument>
+                                  <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">
+                                    <VisualBasicValue x:TypeArguments="scg:Dictionary(x:String, x:Object)" ExpressionText="in_Config" />
+                                  </InArgument>
                                 </ui:InvokeWorkflowFile.Arguments>
                               </ui:InvokeWorkflowFile>
                             </Sequence>
@@ -231,7 +236,7 @@
                     </Sequence>
                   </If.Else>
                 </If>
-                <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {&#xA;    emailMessageId,&#xA;    If(io_dt_ConsolidatedOrders.Rows.Count &gt; rowsBeforeCollection,&#xA;       &quot;Imported&quot;, &quot;Rejected&quot;),&#xA;    DateTime.UtcNow.ToString(&quot;o&quot;),&#xA;    If(io_dt_ConsolidatedOrders.Rows.Count &gt; rowsBeforeCollection,&#xA;       &quot;Rows collected: &quot; &amp;&#xA;       (io_dt_ConsolidatedOrders.Rows.Count - rowsBeforeCollection).ToString(),&#xA;       If(attachmentValid,&#xA;          &quot;No usable purchase order rows were found.&quot;,&#xA;          attachmentValidationMessage))&#xA;}]" DataTable="[io_dt_EmailHistory]" DisplayName="Add Data Row - Register collected purchase order email" sap:VirtualizedContainerService.HintSize="487.2,188" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+                <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {&#xA;    emailMessageId,&#xA;    If(io_dt_ConsolidatedOrders.Rows.Count &gt; rowsBeforeCollection,&#xA;       in_Config(&quot;ImportedEmailStatus&quot;).ToString,&#xA;       in_Config(&quot;RejectedEmailStatus&quot;).ToString),&#xA;    DateTime.UtcNow.ToString(&quot;o&quot;),&#xA;    If(io_dt_ConsolidatedOrders.Rows.Count &gt; rowsBeforeCollection,&#xA;       String.Format(&#xA;           in_Config(&quot;RowsCollectedMessage&quot;).ToString,&#xA;           io_dt_ConsolidatedOrders.Rows.Count - rowsBeforeCollection),&#xA;       If(attachmentValid,&#xA;          in_Config(&quot;NoUsablePurchaseOrderRowsMessage&quot;).ToString,&#xA;          attachmentValidationMessage))&#xA;}]" DataTable="[io_dt_EmailHistory]" DisplayName="Add Data Row - Register collected purchase order email" sap:VirtualizedContainerService.HintSize="487.2,188" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
               </Sequence>
             </If.Then>
             <If.Else>
@@ -241,7 +246,7 @@
                     <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                   </scg:Dictionary>
                 </sap:WorkflowViewStateService.ViewState>
-                <ui:LogMessage DisplayName="Log Message - Report previously registered email" sap:VirtualizedContainerService.HintSize="334.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_6" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Skipping previously registered purchase order email. Message-ID: &quot; &amp; emailMessageId &amp; &quot;; status: &quot; &amp; emailHistoryRow(&quot;Status&quot;).ToString()]" />
+                <ui:LogMessage DisplayName="Log Message - Report previously registered email" sap:VirtualizedContainerService.HintSize="334.4,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_6" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Skipping previously registered purchase order email. Message-ID: &quot; &amp;&#xA;emailMessageId &amp; &quot;; status: &quot; &amp;&#xA;emailHistoryRow(in_Config(&quot;StatusColumnName&quot;).ToString).ToString()]" />
               </Sequence>
             </If.Else>
           </If>

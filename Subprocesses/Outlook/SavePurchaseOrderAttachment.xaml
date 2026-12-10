@@ -4,11 +4,12 @@
     <x:Property Name="out_attachmentValid" Type="OutArgument(x:Boolean)" />
     <x:Property Name="out_validationMessage" Type="OutArgument(x:String)" />
     <x:Property Name="out_purchaseOrderPaths" Type="OutArgument(scg:List(x:String))" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,2836.8</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,2838.4</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>SavePurchaseOrderAttachment_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -41,6 +42,7 @@
       <x:String>UiPath.Mail.Activities</x:String>
       <x:String>UiPath.Shared.Activities</x:String>
       <x:String>System.Reflection</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -101,9 +103,10 @@
       <AssemblyReference>System.IO.Packaging</AssemblyReference>
       <AssemblyReference>System.IO.FileSystem.AccessControl</AssemblyReference>
       <AssemblyReference>System.IO.FileSystem.DriveInfo</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Sequence – Save purchase order attachment" sap:VirtualizedContainerService.HintSize="649.6,2772" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Sequence – Save purchase order attachment" sap:VirtualizedContainerService.HintSize="649.6,2773.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="scg:List(snm:Attachment)" Name="excelAttachments" />
       <Variable x:TypeArguments="x:String" Name="downloadFolder" />
@@ -122,7 +125,7 @@
         <InArgument x:TypeArguments="scg:List(x:String)">[New List(Of String)]</InArgument>
       </Assign.Value>
     </Assign>
-    <If Condition="[in_purchaseOrderEmail.Attachments.Count=0]" DisplayName="If – Check purchase order attachments are missing" sap:VirtualizedContainerService.HintSize="587.2,2173.6" sap2010:WorkflowViewState.IdRef="If_1">
+    <If Condition="[in_purchaseOrderEmail.Attachments.Count=0]" DisplayName="If – Check purchase order attachments are missing" sap:VirtualizedContainerService.HintSize="587.2,2175.2" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence sap:VirtualizedContainerService.HintSize="476.8,171.2" sap2010:WorkflowViewState.IdRef="Sequence_2">
           <sap:WorkflowViewStateService.ViewState>
@@ -135,13 +138,13 @@
               <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
             </Assign.To>
             <Assign.Value>
-              <InArgument x:TypeArguments="x:String">The purchase order email has no attachments.</InArgument>
+              <InArgument x:TypeArguments="x:String">[in_Config("MissingAttachmentsMessage").ToString]</InArgument>
             </Assign.Value>
           </Assign>
         </Sequence>
       </If.Then>
       <If.Else>
-        <Sequence sap:VirtualizedContainerService.HintSize="553.6,1819.2" sap2010:WorkflowViewState.IdRef="Sequence_3">
+        <Sequence sap:VirtualizedContainerService.HintSize="553.6,1820.8" sap2010:WorkflowViewState.IdRef="Sequence_3">
           <sap:WorkflowViewStateService.ViewState>
             <scg:Dictionary x:TypeArguments="x:String, x:Object">
               <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -155,25 +158,28 @@
               <InArgument x:TypeArguments="scg:List(snm:Attachment)" xml:space="preserve">[in_purchaseOrderEmail.Attachments.
     Where(Function(attachment) String.Equals(
         System.IO.Path.GetExtension(attachment.Name),
-        ".xlsx",
+        in_Config("PurchaseOrderFileExtension").ToString,
         StringComparison.OrdinalIgnoreCase)).
     ToList()]</InArgument>
             </Assign.Value>
           </Assign>
-          <If Condition="[excelAttachments.Count=0]" DisplayName="If - Check Excel attachments are missing" sap:VirtualizedContainerService.HintSize="510.4,1606.4" sap2010:WorkflowViewState.IdRef="If_4">
+          <If Condition="[excelAttachments.Count=0]" DisplayName="If - Check Excel attachments are missing" sap:VirtualizedContainerService.HintSize="510.4,1608" sap2010:WorkflowViewState.IdRef="If_4">
             <If.Then>
-              <Sequence sap:VirtualizedContainerService.HintSize="476.8,171.2" sap2010:WorkflowViewState.IdRef="Sequence_8">
+              <Sequence sap:VirtualizedContainerService.HintSize="476.8,172.8" sap2010:WorkflowViewState.IdRef="Sequence_8">
                 <sap:WorkflowViewStateService.ViewState>
                   <scg:Dictionary x:TypeArguments="x:String, x:Object">
                     <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                   </scg:Dictionary>
                 </sap:WorkflowViewStateService.ViewState>
-                <Assign DisplayName="Assign – Set invalid Excel attachment count message" sap:VirtualizedContainerService.HintSize="433.6,81.6" sap2010:WorkflowViewState.IdRef="Assign_8">
+                <Assign DisplayName="Assign – Set invalid Excel attachment count message" sap:VirtualizedContainerService.HintSize="433.6,83.2" sap2010:WorkflowViewState.IdRef="Assign_8">
                   <Assign.To>
                     <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
                   </Assign.To>
                   <Assign.Value>
-                    <InArgument x:TypeArguments="x:String">["The purchase order email contains no .xlsx attachments."]</InArgument>
+                    <InArgument x:TypeArguments="x:String" xml:space="preserve">[String.Format(
+    in_Config("MissingExcelAttachmentsMessage").ToString,
+    in_Config("PurchaseOrderFileExtension").ToString
+)]</InArgument>
                   </Assign.Value>
                 </Assign>
               </Sequence>
@@ -191,15 +197,13 @@
                   </Assign.To>
                   <Assign.Value>
                     <InArgument x:TypeArguments="x:String" xml:space="preserve">[System.IO.Path.Combine(
-    "Data",
-    "Temp",
-    "EmailOrders",
+    in_Config("PurchaseOrderTempFolder").ToString,
     Guid.NewGuid().ToString()
 )]</InArgument>
                   </Assign.Value>
                 </Assign>
                 <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create Folder – Create purchase order download folder" sap:VirtualizedContainerService.HintSize="433.6,80.8" sap2010:WorkflowViewState.IdRef="CreateDirectory_3" Path="[downloadFolder]" />
-                <ui:SaveMailAttachments Attachments="{x:Null}" DisplayName="Save Attachments – Save purchase order Excel" ExcludeInlineAttachments="False" Filter="(?i)\.xlsx$" FolderPath="[IO.Path.GetFullPath(downloadFolder)]" sap:VirtualizedContainerService.HintSize="433.6,88" sap2010:WorkflowViewState.IdRef="SaveMailAttachments_3" Message="[in_purchaseOrderEmail]" OverwriteExisting="False" />
+                <ui:SaveMailAttachments Attachments="{x:Null}" DisplayName="Save Attachments – Save purchase order Excel" ExcludeInlineAttachments="False" Filter="[&quot;(?i)&quot; &amp;&#xD;&#xA;System.Text.RegularExpressions.Regex.Escape(&#xD;&#xA;    in_Config(&quot;PurchaseOrderFileExtension&quot;).ToString&#xD;&#xA;) &amp; &quot;$&quot;]" FolderPath="[IO.Path.GetFullPath(downloadFolder)]" sap:VirtualizedContainerService.HintSize="433.6,88" sap2010:WorkflowViewState.IdRef="SaveMailAttachments_3" Message="[in_purchaseOrderEmail]" OverwriteExisting="False" />
                 <Assign DisplayName="Assign - Set downloaded purchase order paths" sap:VirtualizedContainerService.HintSize="433.6,83.2" sap2010:WorkflowViewState.IdRef="Assign_10">
                   <Assign.To>
                     <OutArgument x:TypeArguments="scg:List(x:String)">[out_purchaseOrderPaths]</OutArgument>
@@ -207,7 +211,7 @@
                   <Assign.Value>
                     <InArgument x:TypeArguments="scg:List(x:String)" xml:space="preserve">[System.IO.Directory.GetFiles(
     System.IO.Path.GetFullPath(downloadFolder),
-    "*.xlsx"
+    "*" &amp; in_Config("PurchaseOrderFileExtension").ToString
 ).ToList()]</InArgument>
                   </Assign.Value>
                 </Assign>
@@ -219,7 +223,7 @@
                           <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                         </scg:Dictionary>
                       </sap:WorkflowViewStateService.ViewState>
-                      <Throw DisplayName="Throw – Report purchase order download failed" Exception="[New System.IO.IOException(&#xA;    &quot;Not all purchase order Excel attachments were saved. Expected: &quot; &amp;&#xA;    excelAttachments.Count.ToString &amp;&#xA;    &quot;; saved: &quot; &amp;&#xA;    out_purchaseOrderPaths.Count.ToString&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_6" />
+                      <Throw DisplayName="Throw – Report purchase order download failed" Exception="[New System.IO.IOException(&#xD;&#xA;    String.Format(&#xD;&#xA;        in_Config(&quot;AttachmentDownloadFailedMessage&quot;).ToString,&#xD;&#xA;        excelAttachments.Count,&#xD;&#xA;        out_purchaseOrderPaths.Count&#xD;&#xA;    )&#xD;&#xA;)]" sap:VirtualizedContainerService.HintSize="334.4,90.4" sap2010:WorkflowViewState.IdRef="Throw_6" />
                     </Sequence>
                   </If.Then>
                   <If.Else>

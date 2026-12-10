@@ -3,11 +3,12 @@
     <x:Property Name="in_filePath" Type="InArgument(x:String)" />
     <x:Property Name="io_dt_ConsolidatedOrders" Type="InOutArgument(sd:DataTable)" />
     <x:Property Name="in_headerAliases" Type="InArgument(x:String)" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,1686.4</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,1686.4</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>ConsolidatePurchaseOrderFile_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -123,6 +124,9 @@
               <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_dt_PurchaseOrder">
                 <VisualBasicReference x:TypeArguments="sd:DataTable" ExpressionText="dt_CurrentPurchaseOrder" />
               </OutArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">
+                <VisualBasicValue x:TypeArguments="scg:Dictionary(x:String, x:Object)" ExpressionText="in_Config" />
+              </InArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
           <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[dt_CurrentPurchaseOrder]" DisplayName="For Each Row - Consolidate purchase order rows" sap:VirtualizedContainerService.HintSize="411.2,465.6" sap2010:WorkflowViewState.IdRef="ForEachRow_1">
@@ -137,7 +141,7 @@
                       <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                     </scg:Dictionary>
                   </sap:WorkflowViewStateService.ViewState>
-                  <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {&#xA;    Guid.NewGuid().ToString(),&#xA;    currentRow(&quot;Category&quot;).ToString(),&#xA;    currentRow(&quot;Brand&quot;).ToString(),&#xA;    currentRow(&quot;Qty&quot;).ToString(),&#xA;    currentRow(&quot;Min price per unit&quot;).ToString(),&#xA;    currentRow(&quot;Max price per unit&quot;).ToString(),&#xA;    &quot;New&quot;,&#xA;    String.Empty&#xA;}]" DataTable="[io_dt_ConsolidatedOrders]" DisplayName="Add Data Row - Add row to consolidated purchase orders" sap:VirtualizedContainerService.HintSize="334.4,188" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
+                  <ui:AddDataRow DataRow="{x:Null}" ArrayRow="[New Object() {&#xA;    Guid.NewGuid().ToString(),&#xA;    currentRow(in_Config(&quot;CategoryColumnName&quot;).ToString).ToString(),&#xA;    currentRow(in_Config(&quot;BrandColumnName&quot;).ToString).ToString(),&#xA;    currentRow(in_Config(&quot;QtyColumnName&quot;).ToString).ToString(),&#xA;    currentRow(in_Config(&quot;MinPriceColumnName&quot;).ToString).ToString(),&#xA;    currentRow(in_Config(&quot;MaxPriceColumnName&quot;).ToString).ToString(),&#xA;    in_Config(&quot;NewStatus&quot;).ToString,&#xA;    String.Empty&#xA;}]" DataTable="[io_dt_ConsolidatedOrders]" DisplayName="Add Data Row - Add row to consolidated purchase orders" sap:VirtualizedContainerService.HintSize="334.4,188" sap2010:WorkflowViewState.IdRef="AddDataRow_1" />
                 </Sequence>
               </ActivityAction>
             </ui:ForEachRow.Body>

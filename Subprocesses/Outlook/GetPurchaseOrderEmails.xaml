@@ -4,11 +4,12 @@
     <x:Property Name="in_outlookAccount" Type="InArgument(x:String)" />
     <x:Property Name="in_mailFolder" Type="InArgument(x:String)" />
     <x:Property Name="in_mailFilter" Type="InArgument(x:String)" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,688</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,688</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>GetPurchaseOrderEmails_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -41,6 +42,7 @@
       <x:String>UiPath.Mail.Outlook.Activities</x:String>
       <x:String>UiPath.Shared.Activities</x:String>
       <x:String>UiPath.Mail.Activities</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -90,6 +92,9 @@
       <AssemblyReference>UiPath.UIAutomationCore</AssemblyReference>
       <AssemblyReference>UiPath.Mail.Activities.Design</AssemblyReference>
       <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Formatters</AssemblyReference>
+      <AssemblyReference>System.Private.DataContractSerialization</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence DisplayName="Sequence – Get purchase order emails" sap:VirtualizedContainerService.HintSize="496,623.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
@@ -99,7 +104,7 @@
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log Message – Start purchase order email retrieval" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order email retrieval started.&quot;]" />
-    <ui:GetOutlookMailMessages FilterByMessageIds="{x:Null}" Account="[in_outlookAccount]" DisplayName="Get Outlook Mail Messages – Get purchase order emails" Filter="[in_mailFilter]" GetAttachements="False" sap:VirtualizedContainerService.HintSize="433.6,24.8" sap2010:WorkflowViewState.IdRef="GetOutlookMailMessages_1" MailFolder="[in_mailFolder]" MarkAsRead="False" Messages="[out_purchaseOrderEmails]" OnlyUnreadMessages="False" OrderByDate="OldestFirst" TimeoutMS="60000" Top="[Int32.MaxValue]" />
+    <ui:GetOutlookMailMessages FilterByMessageIds="{x:Null}" Account="[in_outlookAccount]" DisplayName="Get Outlook Mail Messages – Get purchase order emails" Filter="[in_mailFilter]" GetAttachements="False" sap:VirtualizedContainerService.HintSize="433.6,24.8" sap2010:WorkflowViewState.IdRef="GetOutlookMailMessages_1" MailFolder="[in_mailFolder]" MarkAsRead="False" Messages="[out_purchaseOrderEmails]" OnlyUnreadMessages="False" OrderByDate="OldestFirst" TimeoutMS="[Convert.ToInt32(in_Config(&quot;OutlookMailTimeoutMS&quot;))]" Top="[Int32.MaxValue]" />
     <Assign DisplayName="Assign – Ensure purchase order email list" sap:VirtualizedContainerService.HintSize="433.6,81.6" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="scg:List(snm:MailMessage)">[out_purchaseOrderEmails]</OutArgument>

@@ -3,11 +3,12 @@
     <x:Property Name="in_orderRow" Type="InArgument(sd:DataRow)" />
     <x:Property Name="out_isValid" Type="OutArgument(x:Boolean)" />
     <x:Property Name="out_validationMessage" Type="OutArgument(x:String)" />
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
   </VisualBasic.Settings>
-  <sap:VirtualizedContainerService.HintSize>1140,1080.8</sap:VirtualizedContainerService.HintSize>
+  <sap:VirtualizedContainerService.HintSize>1130.4,1080.8</sap:VirtualizedContainerService.HintSize>
   <sap2010:WorkflowViewState.IdRef>ValidatePurchaseOrderRow_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
@@ -119,7 +120,7 @@
         <OutArgument x:TypeArguments="x:String">[category]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[in_orderRow("Category").ToString().Trim()]</InArgument>
+        <InArgument x:TypeArguments="x:String">[in_orderRow(in_Config("CategoryColumnName").ToString).ToString.Trim()]</InArgument>
       </Assign.Value>
     </Assign>
     <Assign DisplayName="Assign – Read purchase order brand" sap:VirtualizedContainerService.HintSize="433.6,81.6" sap2010:WorkflowViewState.IdRef="Assign_4">
@@ -127,10 +128,10 @@
         <OutArgument x:TypeArguments="x:String">[brand]</OutArgument>
       </Assign.To>
       <Assign.Value>
-        <InArgument x:TypeArguments="x:String">[in_orderRow("Brand").ToString().Trim()]</InArgument>
+        <InArgument x:TypeArguments="x:String">[in_orderRow(in_Config("BrandColumnName").ToString).ToString.Trim()]</InArgument>
       </Assign.Value>
     </Assign>
-    <Flowchart DisplayName="Flowchart – Validate purchase order row fields" sap:VirtualizedContainerService.HintSize="769.6,945.6" sap2010:WorkflowViewState.IdRef="Flowchart_1">
+    <Flowchart DisplayName="Flowchart – Validate purchase order row fields" sap:VirtualizedContainerService.HintSize="433.6,52.8" sap2010:WorkflowViewState.IdRef="Flowchart_1">
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
           <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -144,7 +145,10 @@
       <Flowchart.StartNode>
         <x:Reference>__ReferenceID13</x:Reference>
       </Flowchart.StartNode>
-      <FlowDecision x:Name="__ReferenceID13" Condition="[String.IsNullOrWhiteSpace(category) OrElse&#xA;String.IsNullOrWhiteSpace(brand)]" DisplayName="Flow Decision – Check missing category or brand" sap:VirtualizedContainerService.HintSize="160,87.2" sap2010:WorkflowViewState.IdRef="FlowDecision_1">
+      <FlowDecision x:Name="__ReferenceID13" DisplayName="Flow Decision – Check missing category or brand" sap:VirtualizedContainerService.HintSize="160,87.2" sap2010:WorkflowViewState.IdRef="FlowDecision_1">
+        <FlowDecision.Condition>
+          <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="String.IsNullOrWhiteSpace(category) OrElse&#xD;&#xA;String.IsNullOrWhiteSpace(brand)" />
+        </FlowDecision.Condition>
         <sap:WorkflowViewStateService.ViewState>
           <scg:Dictionary x:TypeArguments="x:String, x:Object">
             <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -167,13 +171,16 @@
                 <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
               </Assign.To>
               <Assign.Value>
-                <InArgument x:TypeArguments="x:String">Category and Brand must both be provided.</InArgument>
+                <InArgument x:TypeArguments="x:String">[in_Config("MissingCategoryOrBrandMessage").ToString]</InArgument>
               </Assign.Value>
             </Assign>
           </FlowStep>
         </FlowDecision.True>
         <FlowDecision.False>
-          <FlowDecision x:Name="__ReferenceID0" Condition="[Not Integer.TryParse(in_orderRow(&quot;Qty&quot;).ToString().Trim(), quantity)]" DisplayName="Flow Decision – Check invalid quantity" sap:VirtualizedContainerService.HintSize="160,87.2" sap2010:WorkflowViewState.IdRef="FlowDecision_2">
+          <FlowDecision x:Name="__ReferenceID0" DisplayName="Flow Decision – Check invalid quantity" sap:VirtualizedContainerService.HintSize="160,87.2" sap2010:WorkflowViewState.IdRef="FlowDecision_2">
+            <FlowDecision.Condition>
+              <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="Not Integer.TryParse(&#xD;&#xA;    in_orderRow(in_Config(&quot;QtyColumnName&quot;).ToString).ToString.Trim(),&#xD;&#xA;    quantity&#xD;&#xA;)" />
+            </FlowDecision.Condition>
             <sap:WorkflowViewStateService.ViewState>
               <scg:Dictionary x:TypeArguments="x:String, x:Object">
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -196,7 +203,7 @@
                     <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
                   </Assign.To>
                   <Assign.Value>
-                    <InArgument x:TypeArguments="x:String">Qty must be a whole number.</InArgument>
+                    <InArgument x:TypeArguments="x:String">[in_Config("InvalidQuantityFormatMessage").ToString]</InArgument>
                   </Assign.Value>
                 </Assign>
               </FlowStep>
@@ -215,7 +222,9 @@
                     <OutArgument x:TypeArguments="x:Int32">[quantity]</OutArgument>
                   </Assign.To>
                   <Assign.Value>
-                    <InArgument x:TypeArguments="x:Int32">[Integer.Parse(in_orderRow("Qty").ToString().Trim())]</InArgument>
+                    <InArgument x:TypeArguments="x:Int32" xml:space="preserve">[Integer.Parse(
+    in_orderRow(in_Config("QtyColumnName").ToString).ToString.Trim()
+)]</InArgument>
                   </Assign.Value>
                 </Assign>
                 <FlowStep.Next>
@@ -242,13 +251,16 @@
                             <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
                           </Assign.To>
                           <Assign.Value>
-                            <InArgument x:TypeArguments="x:String">Qty must be greater than zero.</InArgument>
+                            <InArgument x:TypeArguments="x:String">[in_Config("NonPositiveQuantityMessage").ToString]</InArgument>
                           </Assign.Value>
                         </Assign>
                       </FlowStep>
                     </FlowDecision.True>
                     <FlowDecision.False>
-                      <FlowDecision x:Name="__ReferenceID6" Condition="[Not Decimal.TryParse(in_orderRow(&quot;Min price per unit&quot;).ToString().Trim(), minPrice) OrElse&#xA;Not Decimal.TryParse(in_orderRow(&quot;Max price per unit&quot;).ToString().Trim(), maxPrice)]" DisplayName="Flow Decision – Check invalid price format" sap:VirtualizedContainerService.HintSize="160,87.2" sap2010:WorkflowViewState.IdRef="FlowDecision_4">
+                      <FlowDecision x:Name="__ReferenceID6" DisplayName="Flow Decision – Check invalid price format" sap:VirtualizedContainerService.HintSize="160,87.2" sap2010:WorkflowViewState.IdRef="FlowDecision_4">
+                        <FlowDecision.Condition>
+                          <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="Not Decimal.TryParse(&#xD;&#xA;    in_orderRow(in_Config(&quot;MinPriceColumnName&quot;).ToString).ToString.Trim(),&#xD;&#xA;    minPrice&#xD;&#xA;) OrElse&#xD;&#xA;Not Decimal.TryParse(&#xD;&#xA;    in_orderRow(in_Config(&quot;MaxPriceColumnName&quot;).ToString).ToString.Trim(),&#xD;&#xA;    maxPrice&#xD;&#xA;)" />
+                        </FlowDecision.Condition>
                         <sap:WorkflowViewStateService.ViewState>
                           <scg:Dictionary x:TypeArguments="x:String, x:Object">
                             <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -271,7 +283,7 @@
                                 <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
                               </Assign.To>
                               <Assign.Value>
-                                <InArgument x:TypeArguments="x:String">["Min price per unit and Max price per unit must both be valid numbers."]</InArgument>
+                                <InArgument x:TypeArguments="x:String">[in_Config("InvalidPriceFormatMessage").ToString]</InArgument>
                               </Assign.Value>
                             </Assign>
                           </FlowStep>
@@ -290,7 +302,9 @@
                                 <OutArgument x:TypeArguments="x:Decimal">[minPrice]</OutArgument>
                               </Assign.To>
                               <Assign.Value>
-                                <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_orderRow("Min price per unit").ToString().Trim())]</InArgument>
+                                <InArgument x:TypeArguments="x:Decimal" xml:space="preserve">[Decimal.Parse(
+    in_orderRow(in_Config("MinPriceColumnName").ToString).ToString.Trim()
+)]</InArgument>
                               </Assign.Value>
                             </Assign>
                             <FlowStep.Next>
@@ -307,7 +321,9 @@
                                     <OutArgument x:TypeArguments="x:Decimal">[maxPrice]</OutArgument>
                                   </Assign.To>
                                   <Assign.Value>
-                                    <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_orderRow("Max price per unit").ToString().Trim())]</InArgument>
+                                    <InArgument x:TypeArguments="x:Decimal" xml:space="preserve">[Decimal.Parse(
+    in_orderRow(in_Config("MaxPriceColumnName").ToString).ToString.Trim()
+)]</InArgument>
                                   </Assign.Value>
                                 </Assign>
                                 <FlowStep.Next>
@@ -329,12 +345,12 @@
                                             <av:Size x:Key="ShapeSize">200,52.8</av:Size>
                                           </scg:Dictionary>
                                         </sap:WorkflowViewStateService.ViewState>
-                                        <Assign DisplayName="Assign – Report invalid price range" sap:VirtualizedContainerService.HintSize="200,52.8" sap2010:WorkflowViewState.IdRef="Assign_26">
+                                        <Assign DisplayName="Assign – Report invalid price range" sap:VirtualizedContainerService.HintSize="433.6,81.6" sap2010:WorkflowViewState.IdRef="Assign_26">
                                           <Assign.To>
                                             <OutArgument x:TypeArguments="x:String">[out_validationMessage]</OutArgument>
                                           </Assign.To>
                                           <Assign.Value>
-                                            <InArgument x:TypeArguments="x:String">Unit prices must be non-negative, and the minimum must not exceed the maximum.</InArgument>
+                                            <InArgument x:TypeArguments="x:String">[in_Config("InvalidPriceRangeMessage").ToString]</InArgument>
                                           </Assign.Value>
                                         </Assign>
                                       </FlowStep>
@@ -386,6 +402,6 @@
       <x:Reference>__ReferenceID11</x:Reference>
       <x:Reference>__ReferenceID12</x:Reference>
     </Flowchart>
-    <ui:LogMessage DisplayName="Log Message – Complete purchase order row validation" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[&quot;Purchase order row validation completed. Is valid: &quot; &amp;&#xA;out_isValid.ToString()]" />
+    <ui:LogMessage DisplayName="Log Message – Complete purchase order row validation" sap:VirtualizedContainerService.HintSize="433.6,142.4" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="[UiPath.Core.Activities.LogLevel.Info]" Message="[String.Format(&#xD;&#xA;    in_Config(&quot;RowValidationCompletedMessage&quot;).ToString,&#xD;&#xA;    out_isValid.ToString()&#xD;&#xA;) &amp; If(&#xD;&#xA;    out_isValid,&#xD;&#xA;    String.Empty,&#xD;&#xA;    &quot;; Reason: &quot; &amp; out_validationMessage&#xD;&#xA;)]" />
   </Sequence>
 </Activity>
